@@ -1,90 +1,127 @@
-# Bitcoin Sentiment × Trader Performance Analysis
+# Bitcoin Market Sentiment × Trader Performance Analysis
 
-Analysis of 211,224 trades from Hyperliquid against the
-Bitcoin Fear & Greed Index to identify how market sentiment
-drives trader profitability.
-
-## Key Findings
-
-- Extreme Greed has the best risk-reward ratio (1.34x)
-- Fear periods yield a surprising 87.3% win rate
-- Extreme Fear is a statistical trap despite positive average PnL
-- Top traders outperform via position sizing, not just win rate
-
-## Structure
-
-- `analysis.ipynb` — full analysis notebook
-- `data/` — datasets (not tracked in git)
-- `requirements.txt` — Python dependencies
-
-## Setup
-
-pip install -r requirements.txt
-jupyter notebook analysis.ipynb
-
-## Tools
-
-Python, pandas, matplotlib, seaborn, scipy, Jupyter
-
-## Key Insights & Trading Strategy Recommendations
-
-### Finding 1: Extreme Greed = Highest Quality Setups
-
-Extreme Greed periods produced the highest avg PnL ($130), the best
-win rate (89.2%), and the only risk-reward ratio above 1.0 (1.34x).
-This suggests the trader cohort studied has strong momentum-following
-instincts — they perform best when the market is in a confirmed
-uptrend.
-
-**Strategy:** Increase position sizing and favour long trades when
-the Fear & Greed Index crosses above 75.
-
-### Finding 2: Fear is a Contrarian Opportunity
-
-Fear sentiment (index 25–45) showed a surprisingly high 87.3% win
-rate with $112 avg PnL. This is consistent with the "buy the dip"
-behaviour of experienced crypto traders who accumulate during
-short-term pessimism.
-
-**Strategy:** Use Fear-level readings as a buy signal for
-fundamentally strong assets. Enter in tranches rather than all at once.
-
-### Finding 3: Extreme Fear is a Trap
-
-Despite some large wins, Extreme Fear had the worst risk-reward ratio
-(0.68). The average loss during Extreme Fear is proportionally larger
-than the average win, making it statistically unfavorable to trade
-aggressively.
-
-**Strategy:** Reduce or eliminate new positions during Extreme Fear.
-If already in a position, tighten stop-losses.
-
-### Finding 4: SELL-Side Works Best in Greed
-
-BUY trades dominate in Fear. SELL (short) trades outperform in Greed
-and Extreme Greed as overextended assets revert. This is a classic
-mean-reversion signal.
-
-**Strategy:** Use Greed readings as a trigger to reduce long exposure
-or enter short positions on assets with weakening momentum.
-
-### Finding 5: Position Sizing Separates Top Traders
-
-Top traders don't just win more often — they size their positions
-correctly. Several traders with sub-60% win rates still showed
-positive total PnL due to favorable risk-reward management.
-
-**Strategy:** Implement a fixed-fractional position sizing model
-(e.g., 1-2% of capital per trade) regardless of sentiment regime.
+> I built this as part of a hiring assignment — what started as a straightforward merge-and-plot task turned into something genuinely interesting once I discovered the **Extreme Fear paradox**: traders had a positive average PnL during fear, but the worst risk-reward ratio of any sentiment class. That kind of contradiction is what makes data fun.
 
 ---
 
-### Proposed Sentiment-Based Trading Framework
+## What This Project Is About
 
-| Sentiment     | Action                      | Position Size | Side Preference    |
-| ------------- | --------------------------- | ------------- | ------------------ |
-| Extreme Fear  | Stand aside / small entries | 0.5x normal   | BUY only           |
-| Fear          | Accumulate                  | 1x normal     | BUY                |
-| Neutral       | Trade as normal             | 1x normal     | Both               |
-| Greed         | Take partial profits        | 0.75x normal  | SELL bias          |
-| Extreme Greed | Ride momentum               | 1.25x normal  | BUY + take profits |
+The core question I tried to answer: **does it matter what Bitcoin's Fear & Greed Index says when you're placing a trade?**
+
+To find out, I merged two datasets — 211,224 trades from 32 accounts on the Hyperliquid DEX, and the daily Bitcoin Fear & Greed Index — and looked at how sentiment at the time of a trade correlated with whether that trade was profitable, how big the win or loss was, and what strategies different traders were using.
+
+The short answer: yes, sentiment matters a lot. The long answer is in the notebook.
+
+---
+
+## Key Findings
+
+- **Extreme Greed is the only sentiment class with a risk-reward ratio above 1.0** (1.34x) — meaning average wins genuinely exceed average losses
+- **Fear periods produce a surprising 87.3% win rate**, validating the classic "buy the dip" strategy for this trader cohort
+- **Extreme Fear looks good on average PnL ($71) but is statistically a trap** — the loss magnitude is disproportionately large (0.68x risk-reward)
+- **Top traders are separated by position sizing, not win rate** — several traders with sub-60% win rates finished net positive
+- **SELL-side trades outperform in Greed conditions**, suggesting the best traders switch between momentum and mean-reversion strategies based on the market regime
+
+---
+
+## Project Structure
+
+```
+trader-sentiment-analysis/
+│
+├── data/
+│   ├── fear_greed_index.csv       # Daily Bitcoin Fear & Greed Index (2018–2025)
+│   └── historical_data.csv        # Hyperliquid trade data (211,224 rows, 32 accounts)
+│
+├── analysis.ipynb                 # Main analysis notebook — start here
+├── README.md                      # You are here
+└── requirements.txt               # Python dependencies
+```
+
+> **Note:** The `data/` folder is not tracked by Git. Download the datasets from the links below and place them in a `data/` folder locally.
+
+### Dataset Sources
+
+- [Historical Trader Data (Hyperliquid)](https://drive.google.com/file/d/1IAfLZwu6rJzyWKgBToqwSmmVYU6VbjVs/view?usp=sharing)
+- [Fear & Greed Index](https://drive.google.com/file/d/1PgQC0tO8XN-wqkNyghWc_-mnrYv_nhSf/view?usp=sharing)
+
+---
+
+## How to Run This
+
+**1. Clone the repo**
+
+```bash
+git clone https://github.com/YOUR_USERNAME/trader-sentiment-analysis.git
+cd trader-sentiment-analysis
+```
+
+**2. Install dependencies**
+
+```bash
+pip install -r requirements.txt
+```
+
+**3. Add the data files**
+
+Download both CSVs from the links above and place them inside a `data/` folder:
+
+```
+trader-sentiment-analysis/
+└── data/
+    ├── fear_greed_index.csv
+    └── historical_data.csv
+```
+
+**4. Launch the notebook**
+
+```bash
+jupyter notebook analysis.ipynb
+```
+
+Run all cells from top to bottom. Each section has a written interpretation after the output — I'd recommend reading those, not just looking at the charts.
+
+---
+
+## Analysis Breakdown
+
+| Section                         | What I Did                                                                        |
+| ------------------------------- | --------------------------------------------------------------------------------- |
+| **1. Data Loading**             | Loaded both CSVs, checked shapes, dtypes, and sample rows                         |
+| **2. Cleaning & Merging**       | Parsed dates, handled nulls, merged on date, created ordered sentiment category   |
+| **3. EDA**                      | Distribution of trades, PnL histogram, sentiment coverage over time               |
+| **4. Sentiment vs Performance** | Core analysis — avg PnL, win rate, risk-reward ratio by sentiment                 |
+| **5. Buy/Sell Dynamics**        | How BUY vs SELL performance varies across sentiment regimes                       |
+| **6. Trader Deep Dive**         | Individual trader rankings, win rate vs total PnL scatter, concentration analysis |
+| **7. Temporal Patterns**        | Monthly and quarterly PnL trends, seasonal sentiment heatmap                      |
+| **8. Insights & Strategy**      | Written recommendations — a sentiment-based trading framework                     |
+
+---
+
+## Tools & Libraries
+
+| Tool       | Version | Why I Used It                             |
+| ---------- | ------- | ----------------------------------------- |
+| Python     | 3.10+   | Core language                             |
+| pandas     | 2.x     | Data loading, merging, groupby analysis   |
+| numpy      | 1.x     | Numerical operations                      |
+| matplotlib | 3.x     | All charts and visualizations             |
+| seaborn    | 0.13.x  | Statistical plots and styling             |
+| scipy      | 1.x     | Correlation tests, statistical validation |
+| jupyter    | Latest  | Interactive notebook environment          |
+
+No ML models were used — this is a deliberate choice. The assignment asks for pattern discovery and insight generation, not prediction. I kept everything interpretable and data-driven.
+
+---
+
+## One Thing I'd Explore With More Data
+
+If I had leverage data per trade (the column exists but is sparse in this dataset), I'd look at whether high-leverage trades cluster in specific sentiment regimes. My hypothesis is that Extreme Greed coincides with the highest average leverage, which would partially explain both the high rewards and the high risk during that phase.
+
+That's a follow-up worth doing.
+
+---
+
+## About
+
+Built for an AI/Data Science internship assignment. Datasets provided by the hiring team. All analysis, interpretations, and strategy recommendations are my own.
