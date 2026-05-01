@@ -121,7 +121,3 @@ If I had leverage data per trade (the column exists but is sparse in this datase
 That's a follow-up worth doing.
 
 ---
-
-## About
-
-Built for an AI/Data Science internship assignment. Datasets provided by the hiring team. All analysis, interpretations, and strategy recommendations are my own.
